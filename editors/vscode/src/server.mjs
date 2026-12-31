@@ -73,7 +73,7 @@ export function manageServer(vscode, LanguageClient, subscriptions, compiler) {
       if (choice === 'Open Settings')
         return commands.executeCommand('workbench.action.openSettings', 'panda.server.path')
       if (choice === docs)
-        return vscode.env.openExternal(vscode.Uri.parse(`https://panda.yangpan.com/v/${compiler}/docs/`))
+        return vscode.env.openExternal(vscode.Uri.parse(`https://dotpanda.dev/v/${compiler}/docs/`))
     })
   }
 

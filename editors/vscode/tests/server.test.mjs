@@ -250,7 +250,7 @@ test('missing capabilities keep highlighting and offer docs for the bundled comp
     await hooks.open(panda)
     assert.equal(hooks.ready, false)
     assert.match(events[1], /incremental.*hover.*completion.*Syntax highlighting/)
-    assert.deepEqual(actions, choice ? [`https://panda.yangpan.com/v/${compiler}/docs/`] : [])
+    assert.deepEqual(actions, choice ? [`https://dotpanda.dev/v/${compiler}/docs/`] : [])
     await controller.stop()
   }
 })

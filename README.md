@@ -1,6 +1,6 @@
 # Panda language tooling
 
-Syntax highlighting, parsing and editor support for [Panda](https://panda.yangpan.com/). The current grammar targets the development compiler in [language.json](language.json) and the `.panda` file extension. The earlier 0.19.0 compiler uses `.pnd` files. It cannot run the development examples.
+Syntax highlighting, parsing and editor support for [Panda](https://dotpanda.dev/). The current grammar targets the development compiler in [language.json](language.json) and the `.panda` file extension. The earlier 0.19.0 compiler uses `.pnd` files. It cannot run the development examples.
 
 ## Editor support
 
@@ -63,7 +63,7 @@ npm run zed -- --release
 node scripts/check-bundles.mjs
 ```
 
-Each push and pull request runs standalone checks. The [compiler workflow](https://github.com/ericyangpan/panda-lang/actions/workflows/ci.yml) combines pinned website and tooling commits with the tested compiler. It records the editor version, grammar digest, VSIX digest and tested host in `site/ecosystem.json`. An editor build does not install a compiler or publish to a marketplace.
+Each push and pull request runs standalone checks. The [compiler workflow](https://github.com/panda-prime/panda/actions/workflows/ci.yml) combines pinned website and tooling commits with the tested compiler. It records the editor version, grammar digest, VSIX digest and tested host in `site/ecosystem.json`. An editor build does not install a compiler or publish to a marketplace.
 
 ## License
 
