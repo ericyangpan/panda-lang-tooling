@@ -1,0 +1,116 @@
+{
+  "name": "panda-lang",
+  "displayName": "Panda",
+  "description": "Panda syntax highlighting and language services powered by the local Panda compiler.",
+  "version": "0.1.0",
+  "publisher": "ericyangpan",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ericyangpan/panda-lang-tooling.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:panda"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Panda highlighting works in Restricted Mode. The language server starts only in trusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Language services require local files. Syntax highlighting is available for all Panda files."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "panda",
+        "aliases": [
+          "Panda",
+          "panda"
+        ],
+        "extensions": [
+          ".panda"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "panda",
+        "scopeName": "source.panda",
+        "path": "./dist/panda.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "panda.restartLanguageServer",
+        "category": "Panda",
+        "title": "Restart Language Server",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "configuration": {
+      "title": "Panda",
+      "properties": {
+        "panda.server.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Use the local Panda language server in trusted workspaces."
+        },
+        "panda.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the Panda compiler executable. Leave empty to find panda on PATH."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[panda]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2
+      }
+    }
+  },
+  "files": [
+    "dist/ThirdPartyNotices.txt",
+    "dist/extension.js",
+    "dist/panda.tmLanguage.json",
+    "language-configuration.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vscode:prepublish": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "package": "vsce package --no-dependencies --out panda.vsix --skip-license && node scripts/check-package.mjs"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "yauzl": "3.4.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.31"
+    }
+  }
+}
