@@ -5,17 +5,30 @@ import assert from 'node:assert/strict'
 import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, delimiter, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { compilerPath, manageServer } from '../src/server.mjs'
+import { compatibilityError, compilerPath, manageServer } from '../src/server.mjs'
 
 const panda = { languageId: 'panda', uri: { scheme: 'file' } }
+const { compiler } = JSON.parse(await readFile('../../language.json'))
+const compatible = {
+  serverInfo: { name: 'panda', version: compiler },
+  capabilities: {
+    positionEncoding: 'utf-16',
+    textDocumentSync: { openClose: true, change: 2, save: true },
+    hoverProvider: true,
+    completionProvider: { triggerCharacters: ['.'] },
+  },
+}
 
 function fixture({
   trusted = true,
   documents = [panda],
   path = process.execPath,
   fail = false,
+  result = compatible,
+  choice,
 } = {}) {
   const events = []
+  const actions = []
   const hooks = {}
   const config = { 'server.path': path, 'server.enabled': true }
   const workspace = {
@@ -36,11 +49,15 @@ function fixture({
     workspace,
     window: {
       createOutputChannel: () => ({ error() {} }),
-      showWarningMessage: async (message) => {
+      showWarningMessage: async (message, ...buttons) => {
         events.push(message)
+        return buttons[choice]
       },
     },
+    Uri: { parse: (value) => new URL(value) },
+    env: { openExternal: (uri) => actions.push(uri.href) },
     commands: {
+      executeCommand: (...args) => actions.push(args),
       registerCommand: (name, fn) => {
         assert.equal(name, 'panda.restartLanguageServer')
         hooks.restart = fn
@@ -57,17 +74,25 @@ function fixture({
         options: { shell: false },
       })
       assert.deepEqual(options.documentSelector, [{ language: 'panda', scheme: 'file' }])
+      this.options = options
     }
     async start() {
       events.push('start')
       if (fail) throw Error('LSP init failed')
+      this.options.initializationOptions()
+      const { messageStrategy } = this.options.connectionOptions
+      const log = { method: 'window/logMessage' }
+      messageStrategy.handleMessage(log, (message) => assert.equal(message, log))
+      messageStrategy.handleMessage({ id: 0, result }, (message) => {
+        hooks.ready = !!message.result.capabilities.textDocumentSync
+      })
     }
     async dispose() {
       events.push('stop')
     }
   }
-  const controller = manageServer(vscode, Client, [])
-  return { workspace, hooks, events, config, controller }
+  const controller = manageServer(vscode, Client, [], compiler)
+  return { workspace, hooks, events, actions, config, controller }
 }
 
 test('manifest and grammar use a single Panda language ID', async () => {
@@ -168,13 +193,78 @@ test('failed initialization is disposed and reported without rejecting activatio
   await controller.stop()
 })
 
+test('handshake checks Panda identity, exact version and required language services', () => {
+  const check = (info, caps) =>
+    compatibilityError(
+      {
+        serverInfo: { ...compatible.serverInfo, ...info },
+        capabilities: { ...compatible.capabilities, ...caps },
+      },
+      process.execPath,
+      compiler,
+    )
+  assert.equal(check(), undefined)
+  assert.equal(check({}, { positionEncoding: undefined, textDocumentSync: 2, hoverProvider: {} }), undefined)
+  assert.match(check({ name: 'other' }).message, /identity/)
+  assert.match(check({ version: undefined }).message, /unknown/)
+  assert.match(check({ version: '99.1.0' }).message, /99\.1\.0/)
+  assert.match(compatibilityError(null, process.execPath, compiler).message, /unknown/)
+  for (const [overrides, expected] of [
+    [{ positionEncoding: 'utf-8' }, /UTF-16/],
+    [{ textDocumentSync: 1 }, /incremental/],
+    [{ textDocumentSync: { change: 2 } }, /incremental/],
+    [{ hoverProvider: false }, /hover/],
+    [{ completionProvider: undefined }, /completion/],
+    [{ completionProvider: { triggerCharacters: [':'] } }, /completion/],
+  ]) {
+    assert.match(check({}, overrides).message, expected)
+  }
+})
+
+test('old compiler stays disconnected until restart with a compatible executable', async () => {
+  const result = { ...compatible, serverInfo: { name: 'panda', version: '0.19.0' } }
+  const { workspace, hooks, events, actions, controller } = fixture({
+    documents: [], result, choice: 0,
+  })
+  workspace.textDocuments.push(panda)
+  await hooks.open(panda)
+  await hooks.open(panda)
+  assert.equal(hooks.ready, false)
+  assert.equal(events.length, 3)
+  assert.equal(events[0], 'start')
+  assert.equal(events[2], 'stop')
+  for (const text of ['0.19.0', compiler, process.execPath, 'panda.server.path', 'Syntax highlighting'])
+    assert.ok(events[1].includes(text), events[1])
+  assert.deepEqual(actions, [['workbench.action.openSettings', 'panda.server.path']])
+  result.serverInfo = compatible.serverInfo
+  await hooks.restart()
+  assert.ok(hooks.ready)
+  await controller.stop()
+})
+
+test('missing capabilities keep highlighting and offer docs for the bundled compiler', async () => {
+  const result = { ...compatible, capabilities: {} }
+  for (const choice of [undefined, 1]) {
+    const { workspace, hooks, events, actions, controller } = fixture({ documents: [], result, choice })
+    workspace.textDocuments.push(panda)
+    await hooks.open(panda)
+    assert.equal(hooks.ready, false)
+    assert.match(events[1], /incremental.*hover.*completion.*Syntax highlighting/)
+    assert.deepEqual(actions, choice ? [`https://panda.yangpan.com/v/${compiler}/docs/`] : [])
+    await controller.stop()
+  }
+})
+
 test(
   'editor language configuration matches compiler vocabulary',
   {
     skip: process.env.PANDA ? false : 'Set PANDA to verify compiler vocabulary.',
   },
   async () => {
-    const { language } = JSON.parse(execFileSync(process.env.PANDA, ['capabilities', '--json']))
+    const { language, compiler: version } = JSON.parse(
+      execFileSync(process.env.PANDA, ['capabilities', '--json']),
+    )
+    assert.equal(version, compiler)
     assert.ok(language, 'Panda must export language metadata')
     const [entry] = JSON.parse(await readFile('package.json')).contributes.languages
     assert.deepEqual(entry.extensions, [language.sourceExtension])

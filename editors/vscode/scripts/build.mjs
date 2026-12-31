@@ -3,6 +3,8 @@ import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const grammar = await readFile('../../grammars/panda.tmLanguage.json')
+const { compiler } = JSON.parse(await readFile('../../language.json'))
+assert.match(compiler, /^\d+\.\d+\.\d+$/u, 'Expected a compiler version in language.json')
 const { scopeName, patterns, fileTypes } = JSON.parse(grammar)
 assert.equal(scopeName, 'source.panda')
 assert.ok(patterns.length)
@@ -20,6 +22,7 @@ const { metafile } = await build({
   bundle: true,
   minify: true,
   metafile: true,
+  define: { PANDA_COMPILER: JSON.stringify(compiler) },
   external: ['vscode'],
 })
 await writeFile('dist/panda.tmLanguage.json', grammar)
