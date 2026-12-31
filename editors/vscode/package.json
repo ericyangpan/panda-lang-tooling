@@ -2,7 +2,7 @@
   "name": "panda-lang",
   "displayName": "Panda",
   "description": "Panda syntax highlighting and language services powered by the local Panda compiler.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "ericyangpan",
   "private": true,
   "license": "MIT",
