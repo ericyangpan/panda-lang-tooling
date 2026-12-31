@@ -26,7 +26,9 @@ vim.opt.runtimepath:prepend('/absolute/path/to/panda-lang-tooling/dist/neovim')
 vim.lsp.enable('panda')
 ```
 
-VS Code and Neovim use a separately installed compiler on PATH for `panda lsp --stdio`. The [VS Code extension](editors/vscode/README.md) also accepts an absolute executable path. Only enable a language server in projects you trust. The Zed development manifest points to the current local Git revision through a file URL. Keep the checkout in place and rebuild the extension after committing grammar changes.
+VS Code and Neovim use a separately installed compiler on PATH for `panda lsp --stdio`. The [VS Code extension](editors/vscode/README.md) also accepts an absolute executable path. Only enable a language server in projects you trust. The bundled clients inspect the server's initial reply before sending document text. They check its identity and the exact compiler version from `language.json`, UTF-16 positions, incremental sync, hover and completion after a dot. A mismatch leaves static highlighting available. Restart language services after selecting a matching compiler. To use a different executable in Neovim, set `vim.g.panda_executable` to an absolute path before enabling Panda.
+
+The Zed development manifest points to the local Git revision through a file URL. Keep that checkout in place. Use `npm run zed -- --release` for a portable extension whose grammar source points to the exact GitHub commit. The commit must be available to the person installing the extension.
 
 ## Shared language definitions
 
@@ -49,7 +51,19 @@ Run `npm run sync` to regenerate the inventory, TextMate grammar and built-in ca
 
 For a complete check, use `python3 tools/check-docs.py` in a matching compiler checkout with the tooling and website repositories beside it. Its `--sync` option also updates the website's vendored grammar, compiler catalog, WebAssembly demos and verification record. Example expectations and translations remain author-maintained.
 
-Each push and pull request runs standalone CI. With public sibling repositories the integration job compares the website grammar and parses the published examples. It runs the full compiler check once the compiler checkout provides `tools/check-docs.py`.
+## Verified bundles
+
+The tooling version and compiler version are independent. Run the following in a clean checkout on macOS or Linux to compare all four builds, including the packaged VSIX and native parser.
+
+```sh
+npm run vsix
+npm run jetbrains
+npm run neovim
+npm run zed -- --release
+node scripts/check-bundles.mjs
+```
+
+Each push and pull request runs standalone checks. The [compiler workflow](https://github.com/ericyangpan/panda-lang/actions/workflows/ci.yml) combines pinned website and tooling commits with the tested compiler. It records the editor version, grammar digest, VSIX digest and tested host in `site/ecosystem.json`. An editor build does not install a compiler or publish to a marketplace.
 
 ## License
 
