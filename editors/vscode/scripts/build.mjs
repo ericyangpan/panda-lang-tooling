@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const grammar = await readFile('../../grammars/panda.tmLanguage.json')
@@ -23,6 +23,7 @@ const { metafile } = await build({
   external: ['vscode'],
 })
 await writeFile('dist/panda.tmLanguage.json', grammar)
+await copyFile('../../LICENSE', 'LICENSE.txt')
 
 // Some runtime packages (notably minimatch) prebundle dependencies, which
 // esbuild cannot list separately in its metafile. Include the full runtime

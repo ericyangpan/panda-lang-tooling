@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "publisher": "ericyangpan",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/ericyangpan/panda-lang-tooling.git",
@@ -88,6 +88,7 @@
     }
   },
   "files": [
+    "LICENSE.txt",
     "dist/ThirdPartyNotices.txt",
     "dist/extension.js",
     "dist/panda.tmLanguage.json",
@@ -98,7 +99,7 @@
     "build": "node scripts/build.mjs",
     "vscode:prepublish": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "package": "vsce package --no-dependencies --out panda.vsix --skip-license && node scripts/check-package.mjs"
+    "package": "vsce package --no-dependencies --out panda.vsix && node scripts/check-package.mjs"
   },
   "dependencies": {
     "vscode-languageclient": "12.0.0"

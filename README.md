@@ -50,3 +50,7 @@ Run `npm run sync` to regenerate the inventory, TextMate grammar and built-in ca
 For a complete check, use `python3 tools/check-docs.py` in a matching compiler checkout with the tooling and website repositories beside it. Its `--sync` option also updates the website's vendored grammar, compiler catalog, WebAssembly demos and verification record. Example expectations and translations remain author-maintained.
 
 Each push and pull request runs standalone CI. With public sibling repositories the integration job compares the website grammar and parses the published examples. It runs the full compiler check once the compiler checkout provides `tools/check-docs.py`.
+
+## License
+
+Panda editor tooling is available under the [MIT License](LICENSE). The [Tree-sitter parser header](tree-sitter-panda/src/tree_sitter/LICENSE) retains its own copyright notice. The VS Code package includes the licenses of its bundled dependencies in `dist/ThirdPartyNotices.txt`.

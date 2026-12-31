@@ -7,6 +7,19 @@ const read = (path) => readFileSync(path, 'utf8')
 const { sourceExtension, lineComment } = JSON.parse(read('language.json'))
 const vscode = JSON.parse(read('editors/vscode/package.json'))
 
+test('package metadata matches the repository license', () => {
+  assert.match(read('LICENSE'), /^MIT License\n/)
+  for (const root of ['', 'tree-sitter-panda/', 'editors/vscode/']) {
+    assert.equal(JSON.parse(read(root + 'package.json')).license, 'MIT')
+    const lock = JSON.parse(read(root + 'package-lock.json'))
+    assert.equal(lock.packages[''].license, 'MIT')
+  }
+  assert.equal(
+    JSON.parse(read('tree-sitter-panda/tree-sitter.json')).metadata.license,
+    'MIT',
+  )
+})
+
 test('editor settings and the shared grammar use the compiler file type', () => {
   const ext = sourceExtension.slice(1)
   const ts = JSON.parse(read('tree-sitter-panda/tree-sitter.json')).grammars[0]
@@ -32,6 +45,8 @@ test('the JetBrains TextMate bundle contains the same grammar without executable
   execFileSync(process.execPath, ['scripts/editors.mjs', 'jetbrains'])
   const manifest = JSON.parse(read('dist/jetbrains/package.json'))
   assert(!manifest.main)
+  assert.equal(manifest.license, 'MIT')
+  assert.equal(read('dist/jetbrains/LICENSE'), read('LICENSE'))
   assert.deepEqual(manifest.contributes.languages, vscode.contributes.languages)
   const path = manifest.contributes.grammars[0].path
   assert.equal(

@@ -2,6 +2,7 @@
   "name": "panda-lang-tooling",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "sync": "node scripts/grammar.mjs --write && node tree-sitter-panda/scripts/builtins.mjs",

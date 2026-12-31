@@ -1,6 +1,7 @@
 {
   "name": "tree-sitter-panda",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Panda grammar and highlighting queries for Tree-sitter",
   "scripts": {

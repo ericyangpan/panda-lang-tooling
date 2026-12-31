@@ -30,6 +30,12 @@ const query = (file, name) =>
   )
 const extension = language.sourceExtension.slice(1)
 dir()
+copyFileSync('LICENSE', join(out, 'LICENSE'))
+if (target === 'neovim' || target === 'zed')
+  copyFileSync(
+    'tree-sitter-panda/src/tree_sitter/LICENSE',
+    join(out, 'ThirdPartyNotices.txt'),
+  )
 if (target === 'jetbrains') {
   // A syntax-only VS Code bundle is an accepted JetBrains TextMate format.
   const { languages, grammars } = info.contributes
@@ -37,6 +43,7 @@ if (target === 'jetbrains') {
   const metadata = {
     name: info.name,
     version,
+    license: info.license,
     publisher: info.publisher,
     engines: info.engines,
     contributes: {

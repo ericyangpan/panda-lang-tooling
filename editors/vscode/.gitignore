@@ -1,4 +1,5 @@
 node_modules/
 dist/
 *.vsix
+/LICENSE.txt
 .vscode-test/

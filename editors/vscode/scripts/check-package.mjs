@@ -18,6 +18,8 @@ const manifest = JSON.parse(await readFile('package.json'))
 const packaged = JSON.parse(files.get('package.json'))
 assert.deepEqual(packaged.contributes, manifest.contributes)
 assert.equal(packaged.main, manifest.main)
+assert.equal(packaged.license, 'MIT')
+assert.deepEqual(files.get('LICENSE.txt'), await readFile('../../LICENSE'))
 assert.equal(manifest.name, 'panda-lang')
 assert.deepEqual([...files.keys()].sort(), [...manifest.files, 'package.json'].sort())
 for (const file of manifest.files) {
