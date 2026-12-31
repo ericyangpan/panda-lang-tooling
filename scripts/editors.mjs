@@ -71,7 +71,11 @@ if (target === 'neovim') {
   )
   dir('queries', 'panda')
   dir('parser')
-  for (const part of ['ftdetect', 'ftplugin', 'lsp'])
+  dir('lsp')
+  const template = readFileSync('editors/neovim/lsp/panda.lua', 'utf8')
+  assert.match(language.compiler, /^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.+-]+)?$/)
+  write('lsp/panda.lua', template.replace('@PANDA_COMPILER@', language.compiler))
+  for (const part of ['ftdetect', 'ftplugin'])
     cpSync('editors/neovim/' + part, join(out, part), { recursive: true })
   for (const name of ['highlights', 'folds']) query('queries/panda', name)
   const flags = process.platform === 'darwin'
