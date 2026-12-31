@@ -74,11 +74,13 @@ if (target === 'neovim') {
   for (const part of ['ftdetect', 'ftplugin', 'lsp'])
     cpSync('editors/neovim/' + part, join(out, part), { recursive: true })
   for (const name of ['highlights', 'folds']) query('queries/panda', name)
-  const flags = process.platform === 'darwin' ? '-dynamiclib' : '-shared'
+  const flags = process.platform === 'darwin'
+    ? ['-dynamiclib', '-Wl,-install_name,@rpath/panda.so']
+    : ['-shared']
   execFileSync(
     process.env.CC || 'cc',
     [
-      flags,
+      ...flags,
       '-O2',
       '-fPIC',
       '-Isrc',
