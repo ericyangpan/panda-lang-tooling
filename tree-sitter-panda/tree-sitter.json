@@ -1,0 +1,15 @@
+{
+  "grammars": [
+    {
+      "name": "panda",
+      "camelcase": "Panda",
+      "scope": "source.panda",
+      "path": ".",
+      "file-types": ["panda"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0"
+  }
+}

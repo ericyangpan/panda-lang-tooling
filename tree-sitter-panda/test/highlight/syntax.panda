@@ -1,0 +1,24 @@
+## Measure the result.
+# <- comment
+fn main()
+# <- keyword
+#  ^ function
+  uses Console
+# ^ keyword
+#      ^ type.builtin
+  mut names = ["Kai", "Lin"]
+# ^ keyword
+#     ^ variable
+#           ^ operator
+#              ^ string
+  names.append!("Panda")
+#       ^ function
+  do print(names.contains?("Kai"))
+# ^ keyword
+#    ^ function.builtin
+#                ^ function
+  do print(1.25e-2)
+#          ^ number
+  do print("escaped\"#inside")
+#                   ^ string.escape
+#                     ^ string

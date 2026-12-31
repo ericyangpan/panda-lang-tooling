@@ -1,0 +1,482 @@
+======================
+Unicode, mutation and predicate suffixes
+======================
+
+## Comment before declaration
+fn main()
+  uses Console
+
+  mut 熊猫 = ["#不是注释", "\"🐼\""]
+  熊猫.append!("new")
+  do print(熊猫.contains?("new")) # trailing comment
+
+---
+
+(source_file
+  (comment)
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (contract
+        (type_reference
+          (type_path
+            (identifier))))
+      (binding
+        (identifier)
+        (array
+          (string)
+          (string
+            (escape_sequence)
+            (escape_sequence))))
+      (call_expression
+        (member_expression
+          (identifier)
+          (identifier))
+        (arguments
+          (argument
+            (string))))
+      (unary_expression
+        (call_expression
+          (identifier)
+          (arguments
+            (argument
+              (call_expression
+                (member_expression
+                  (identifier)
+                  (identifier))
+                (arguments
+                  (argument
+                    (string))))))))
+      (comment))))
+
+======================
+Range bounds, labels and assignment
+======================
+
+type Port = Int[1..=65535]
+pub type Counter
+  pub init
+  pub mut count: Int = 0
+
+extend Counter
+  fn add!(by n: Int)
+    fails Overflow
+    try @count += n
+
+---
+
+(source_file
+  (type_alias
+    (identifier)
+    (type_reference
+      (type_path
+        (identifier))
+      (type_arguments
+        (interval
+          (number)
+          (number)))))
+  (type_declaration
+    (visibility)
+    (identifier)
+    (initializer
+      (visibility))
+    (field_declaration
+      (visibility)
+      (identifier)
+      (type_reference
+        (type_path
+          (identifier)))
+      (number)))
+  (extension
+    (identifier)
+    (function_declaration
+      (identifier)
+      (parameters
+        (parameter
+          (identifier)
+          (identifier)
+          (type_reference
+            (type_path
+              (identifier)))))
+      (function_body
+        (contract
+          (type_reference
+            (type_path
+              (identifier))))
+        (assignment
+          (unary_expression
+            (receiver_member
+              (identifier)))
+          (identifier))))))
+
+======================
+Interface requirements and associated bindings
+======================
+
+interface Source
+  errors Error
+  effects Access within FileSystem.Read
+  fn read() -> String
+    fails Error
+    uses Access
+
+extend Memory as Source
+  errors Error = fs.FileError
+  effects Access = ()
+  fn read() -> String => @data
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (associated_declaration
+      (identifier))
+    (associated_declaration
+      (identifier)
+      (effect_bound
+        (type_reference
+          (type_path
+            (identifier)
+            (identifier)))))
+    (method_signature
+      (identifier)
+      (parameters)
+      (type_reference
+        (type_path
+          (identifier)))
+      (contract
+        (type_reference
+          (type_path
+            (identifier))))
+      (contract
+        (type_reference
+          (type_path
+            (identifier))))))
+  (extension
+    (identifier)
+    (type_reference
+      (type_path
+        (identifier)))
+    (associated_binding
+      (identifier)
+      (type_reference
+        (type_path
+          (identifier)
+          (identifier))))
+    (associated_binding
+      (identifier))
+    (function_declaration
+      (identifier)
+      (parameters)
+      (type_reference
+        (type_path
+          (identifier)))
+      (receiver_member
+        (identifier)))))
+
+======================
+Alternatives and nested match arms
+======================
+
+fn value(_ numbers: Array[Int]) -> Int
+  match numbers.first()
+    Some(n) ->
+      if n > 2
+        n
+      else
+        0
+    None -> 0
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier))
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier)))))))
+    (type_reference
+      (type_path
+        (identifier)))
+    (function_body
+      (match_expression
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (arguments))
+        (match_arm
+          (pattern
+            (module_path
+              (identifier))
+            (pattern_field
+              (pattern
+                (module_path
+                  (identifier)))))
+          (block
+            (if_expression
+              (binary_expression
+                (identifier)
+                (number))
+              (block
+                (identifier))
+              (block
+                (number)))))
+        (match_arm
+          (pattern
+            (module_path
+              (identifier)))
+          (number))))))
+
+======================
+Nested suites and unindented comments
+======================
+
+fn sum(_ items: Array[Int]) -> Int
+  fails Overflow
+
+  mut n = 0
+  for item in items
+# Indentation inside comments is ignored.
+    if item > 0
+      try n += item
+  n
+
+fn zero() -> Int => 0
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier))
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier)))))))
+    (type_reference
+      (type_path
+        (identifier)))
+    (function_body
+      (contract
+        (type_reference
+          (type_path
+            (identifier))))
+      (binding
+        (identifier)
+        (number))
+      (loop_expression
+        (identifier)
+        (identifier)
+        (block
+          (comment)
+          (if_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (block
+              (assignment
+                (unary_expression
+                  (identifier))
+                (identifier))))))
+      (identifier)))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (type_reference
+      (type_path
+        (identifier)))
+    (number)))
+
+======================
+Operators, pipelines and function literals
+======================
+
+fn sample()
+  let transform = fn(x: Int) => x > 0
+  let list = [1, 2, 3]
+  let view = list.view(0..2)
+  let value = 1.5e+2
+    |> format($)
+    |> count($)
+  let amount = 10.25d
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (binding
+        (identifier)
+        (closure
+          (closure_parameter
+            (identifier)
+            (type_reference
+              (type_path
+                (identifier))))
+          (binary_expression
+            (identifier)
+            (number))))
+      (binding
+        (identifier)
+        (array
+          (number)
+          (number)
+          (number)))
+      (binding
+        (identifier)
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (arguments
+            (argument
+              (number)
+              (number)))))
+      (binding
+        (identifier)
+        (number)
+        (pipeline_continuation
+          (call_expression
+            (identifier)
+            (arguments
+              (argument
+                (placeholder))))
+          (call_expression
+            (identifier)
+            (arguments
+              (argument
+                (placeholder))))))
+      (binding
+        (identifier)
+        (number)))))
+
+======================
+Import groups, bounded generic and union errors
+======================
+
+use math
+  square
+  cube
+
+fn read[T: Source](_ source: T) -> Result[String, T.Error | InputError]
+  do source.read()
+
+---
+
+(source_file
+  (use_declaration
+    (module_path
+      (identifier))
+    (identifier)
+    (identifier))
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier)))))
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier)))))
+    (type_reference
+      (type_path
+        (identifier))
+      (type_arguments
+        (type_reference
+          (type_path
+            (identifier)))
+        (error_union
+          (type_reference
+            (type_path
+              (identifier)
+              (identifier)))
+          (type_reference
+            (type_path
+              (identifier))))))
+    (function_body
+      (unary_expression
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (arguments))))))
+
+======================
+A binding cannot continue onto the next line
+:error
+======================
+
+fn broken()
+  let name =
+  "missing"
+
+---
+
+(source_file)
+
+======================
+Dedents must return to a previous indentation level
+:error
+======================
+
+fn broken()
+  if true
+    do print(1)
+   do print(2)
+
+---
+
+(source_file)
+
+======================
+Unknown escape sequences
+:error
+======================
+
+fn broken()
+  do print("\q")
+
+---
+
+(source_file)
+
+======================
+A field may be named init
+======================
+
+type Task
+  pub init: Bool
+
+---
+
+(source_file
+  (type_declaration
+    (identifier)
+    (field_declaration
+      (visibility)
+      (identifier)
+      (type_reference
+        (type_path
+          (identifier))))))

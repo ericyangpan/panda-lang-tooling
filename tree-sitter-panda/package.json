@@ -1,0 +1,13 @@
+{
+  "name": "tree-sitter-panda",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Panda grammar and highlighting queries for Tree-sitter",
+  "scripts": {
+    "generate": "tree-sitter generate --abi 14 && node scripts/builtins.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "0.27.3"
+  }
+}

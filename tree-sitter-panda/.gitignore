@@ -1,0 +1,11 @@
+/node_modules/
+/.npm-cache/
+/.ts-cache/
+/.cache/
+/.config/
+/src/tree_sitter/alloc.h
+/src/tree_sitter/array.h
+*.dylib
+*.so
+*.wasm
+*.dll

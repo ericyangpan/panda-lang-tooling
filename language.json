@@ -1,0 +1,236 @@
+{
+  "compiler": "0.22.0",
+  "escapeCodes": [
+    "\"",
+    "\\",
+    "n",
+    "t",
+    "r",
+    "0"
+  ],
+  "identifierSuffixes": [
+    "?",
+    "!"
+  ],
+  "lineComment": "#",
+  "reservedWords": [
+    "Array",
+    "Bool",
+    "Buffer",
+    "Byte",
+    "Console",
+    "Decimal",
+    "Err",
+    "Float",
+    "HalfEven",
+    "HeapAlloc",
+    "Int",
+    "Invalid",
+    "Map",
+    "None",
+    "Ok",
+    "Option",
+    "Result",
+    "Self",
+    "Some",
+    "String",
+    "Unit",
+    "View",
+    "_",
+    "alias",
+    "and",
+    "as",
+    "break",
+    "const",
+    "continue",
+    "derive",
+    "discard",
+    "do",
+    "effects",
+    "else",
+    "errors",
+    "extend",
+    "fail",
+    "fails",
+    "false",
+    "fn",
+    "for",
+    "forbids",
+    "if",
+    "in",
+    "interface",
+    "let",
+    "loop",
+    "match",
+    "mut",
+    "or",
+    "pkg",
+    "pub",
+    "restrictions",
+    "take",
+    "true",
+    "try",
+    "type",
+    "use",
+    "uses",
+    "where",
+    "while",
+    "within"
+  ],
+  "sourceExtension": ".panda",
+  "stringDelimiter": "\"",
+  "symbols": [
+    "$",
+    "%",
+    "(",
+    ")",
+    "*",
+    "*=",
+    "+",
+    "+=",
+    ",",
+    "-",
+    "-=",
+    "->",
+    ".",
+    "..",
+    "..=",
+    "/",
+    "//",
+    ":",
+    "<",
+    "<=",
+    "=",
+    "==",
+    "=>",
+    ">",
+    ">=",
+    "@",
+    "[",
+    "]",
+    "|",
+    "|>"
+  ],
+  "prelude": [
+    {
+      "name": "Arguments",
+      "kind": "effect"
+    },
+    {
+      "name": "Array",
+      "kind": "type"
+    },
+    {
+      "name": "Bool",
+      "kind": "type"
+    },
+    {
+      "name": "Bounds",
+      "kind": "type"
+    },
+    {
+      "name": "Buffer",
+      "kind": "type"
+    },
+    {
+      "name": "Clock",
+      "kind": "effect"
+    },
+    {
+      "name": "Console",
+      "kind": "effect"
+    },
+    {
+      "name": "Decimal",
+      "kind": "type"
+    },
+    {
+      "name": "DivisionByZero",
+      "kind": "type"
+    },
+    {
+      "name": "Environment",
+      "kind": "effect"
+    },
+    {
+      "name": "Float",
+      "kind": "type"
+    },
+    {
+      "name": "HeapAlloc",
+      "kind": "cost"
+    },
+    {
+      "name": "Http",
+      "kind": "effect"
+    },
+    {
+      "name": "InexactDivision",
+      "kind": "type"
+    },
+    {
+      "name": "InputError",
+      "kind": "type"
+    },
+    {
+      "name": "Int",
+      "kind": "type"
+    },
+    {
+      "name": "Map",
+      "kind": "type"
+    },
+    {
+      "name": "Native",
+      "kind": "effect"
+    },
+    {
+      "name": "NativeError",
+      "kind": "type"
+    },
+    {
+      "name": "Network",
+      "kind": "effect"
+    },
+    {
+      "name": "NonFinite",
+      "kind": "type"
+    },
+    {
+      "name": "Option",
+      "kind": "type"
+    },
+    {
+      "name": "Overflow",
+      "kind": "type"
+    },
+    {
+      "name": "PrecisionLoss",
+      "kind": "type"
+    },
+    {
+      "name": "Result",
+      "kind": "type"
+    },
+    {
+      "name": "String",
+      "kind": "type"
+    },
+    {
+      "name": "Unit",
+      "kind": "type"
+    },
+    {
+      "name": "View",
+      "kind": "type"
+    },
+    {
+      "name": "print",
+      "kind": "function"
+    },
+    {
+      "name": "read_stdin",
+      "kind": "function"
+    }
+  ]
+}

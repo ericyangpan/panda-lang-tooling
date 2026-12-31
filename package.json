@@ -1,0 +1,22 @@
+{
+  "name": "panda-lang-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/grammar.mjs --write && node tree-sitter-panda/scripts/builtins.mjs",
+    "check": "node scripts/grammar.mjs",
+    "test": "npm run check && node --test scripts/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "setup": "npm ci --prefix tree-sitter-panda && npm ci --prefix editors/vscode",
+    "vsix": "npm run package --prefix editors/vscode",
+    "jetbrains": "node scripts/editors.mjs jetbrains",
+    "neovim": "node scripts/editors.mjs neovim",
+    "zed": "node scripts/editors.mjs zed",
+    "test:neovim": "npm run neovim && nvim --headless -u NONE -l editors/neovim/test.lua"
+  },
+  "devDependencies": {
+    "@shikijs/core": "4.8.3",
+    "@shikijs/engine-oniguruma": "4.8.3"
+  }
+}
