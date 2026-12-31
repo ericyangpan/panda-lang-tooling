@@ -15,7 +15,7 @@ const vscode = json('editors/vscode/package.json')
 const grammar = readFileSync('grammars/panda.tmLanguage.json')
 const textMate = JSON.parse(grammar)
 const tree = json('tree-sitter-panda/tree-sitter.json')
-const repository = 'https://github.com/ericyangpan/panda-lang-tooling'
+const repository = 'https://github.com/panda-prime/tooling'
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const revision = git('rev-parse', '--verify', 'HEAD^{commit}')
 const extension = sourceExtension.slice(1)

@@ -1,4 +1,4 @@
-export const zedRepository = 'https://github.com/ericyangpan/panda-lang-tooling'
+export const zedRepository = 'https://github.com/panda-prime/tooling'
 
 export function zedFiles({
   repository,

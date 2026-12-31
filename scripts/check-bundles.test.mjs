@@ -67,7 +67,7 @@ test('release bundle report', { skip }, async (t) => {
       },
       zed: {
         path: 'dist/zed',
-        repository: 'https://github.com/ericyangpan/panda-lang-tooling',
+        repository: 'https://github.com/panda-prime/tooling',
         revision,
       },
     },

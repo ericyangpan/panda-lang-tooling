@@ -95,7 +95,7 @@ test('Zed release replaces the dev bundle and pins the same grammar commit', (t)
   writeFileSync(path('dist/zed/languages/panda/dev.log'), cwd)
   writeFileSync(path('dist/sibling'), 'keep')
   build('zed', '--release')
-  const host = 'https://github.com/ericyangpan/panda-lang-tooling'
+  const host = 'https://github.com/panda-prime/tooling'
   const release = read(manifest)
   assert.equal(release, dev.replace(pathToFileURL(cwd).href, host))
   assert(

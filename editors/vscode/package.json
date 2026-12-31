@@ -8,7 +8,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ericyangpan/panda-lang-tooling.git",
+    "url": "https://github.com/panda-prime/tooling.git",
     "directory": "editors/vscode"
   },
   "engines": {
