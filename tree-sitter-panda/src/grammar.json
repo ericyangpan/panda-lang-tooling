@@ -2517,6 +2517,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "json_literal"
+        },
+        {
+          "type": "SYMBOL",
           "name": "array"
         },
         {
@@ -3277,6 +3281,10 @@
     {
       "type": "STRING",
       "value": "]"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "json_literal"
     },
     {
       "type": "SYMBOL",

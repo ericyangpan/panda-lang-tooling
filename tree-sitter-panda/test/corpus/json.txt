@@ -1,0 +1,122 @@
+======================
+Inline JSON values preserve the surrounding layout
+======================
+
+fn example()
+  let messages = [
+    json {"id": -1.5e+10, "text": "key#1"},
+    json [
+      null,
+      true,
+      false,
+      {"tags": ["\u003c", "}", "\""]}
+    ],
+  ]
+  messages.length()
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (binding
+        (identifier)
+        (array
+          (json_literal)
+          (json_literal)))
+      (call_expression
+        (member_expression
+          (identifier)
+          (identifier))
+        (arguments)))))
+
+======================
+Ordinary json identifiers, methods and generic applications
+======================
+
+fn read()
+  let json = source()
+  let a = json.decode[Array[Int]](json)
+  let b = json [pkg.Type](json)
+  let c = json[Int](json)
+  json [1, {}, []]
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (binding
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments)))
+      (binding
+        (identifier)
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier))
+              (type_arguments
+                (type_reference
+                  (type_path
+                    (identifier))))))
+          (arguments
+            (argument
+              (identifier)))))
+      (binding
+        (identifier)
+        (call_expression
+          (identifier)
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier)
+                (identifier))))
+          (arguments
+            (argument
+              (identifier)))))
+      (binding
+        (identifier)
+        (call_expression
+          (identifier)
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier))))
+          (arguments
+            (argument
+              (identifier)))))
+      (json_literal))))
+
+======================
+A trailing comma belongs to Panda lists only
+:error
+======================
+
+fn broken()
+  let value = json {"key": ["a",]}
+
+---
+
+(source_file)
+
+======================
+An ordinary Panda escape is invalid in JSON
+:error
+======================
+
+fn broken()
+  let value = json {"key": "\0"}
+
+---
+
+(source_file)

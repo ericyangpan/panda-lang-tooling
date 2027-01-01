@@ -5,7 +5,8 @@
 // indentation levels in addition to the implicit outermost column zero.
 enum Token {
   NEWLINE, INDENT, DEDENT, BLANK_LINE, COMMENT_LINE,
-  OPEN_PAREN, CLOSE_PAREN, OPEN_BRACKET, CLOSE_BRACKET, ERROR_SENTINEL
+  OPEN_PAREN, CLOSE_PAREN, OPEN_BRACKET, CLOSE_BRACKET,
+  JSON_LITERAL, ERROR_SENTINEL
 };
 enum { MAX_DEPTH = 65 };
 
@@ -78,6 +79,95 @@ static uint32_t next_column(TSLexer *lexer) {
   return 0;
 }
 
+// Panda treats a JSON document as one token. Its own strings, escapes and
+// physical lines must not change the surrounding Panda layout. The compiler
+// checks duplicate keys, Unicode scalar values and document budgets.
+static bool take(TSLexer *lexer, int32_t ch) {
+  if (lexer->lookahead != ch) return false;
+  lexer->advance(lexer, false);
+  return true;
+}
+
+static bool word(TSLexer *lexer, const char *text) {
+  while (*text) {
+    if (!take(lexer, *text++)) return false;
+  }
+  return true;
+}
+
+static void json_space(TSLexer *lexer) {
+  while (take(lexer, ' ') || take(lexer, '\t') ||
+         take(lexer, '\r') || take(lexer, '\n')) {}
+}
+
+static bool digit(int32_t ch) {
+  return '0' <= ch && ch <= '9';
+}
+
+static bool digits(TSLexer *lexer) {
+  if (!digit(lexer->lookahead)) return false;
+  do lexer->advance(lexer, false); while (digit(lexer->lookahead));
+  return true;
+}
+
+static bool json_string(TSLexer *lexer) {
+  if (!take(lexer, '"')) return false;
+  while (!take(lexer, '"')) {
+    if (lexer->lookahead < 0x20) return false;
+    if (take(lexer, '\\')) {
+      if (take(lexer, 'u')) {
+        for (int i = 0; i < 4; i++) {
+          int32_t ch = lexer->lookahead;
+          if (!digit(ch) && !(ch >= 'A' && ch <= 'F') && !(ch >= 'a' && ch <= 'f'))
+            return false;
+          lexer->advance(lexer, false);
+        }
+        continue;
+      }
+      int32_t ch = lexer->lookahead;
+      if (ch <= 0 || ch > 127 || !strchr("\"\\/bfnrt", ch)) return false;
+    }
+    lexer->advance(lexer, false);
+  }
+  return true;
+}
+
+static bool json_value(TSLexer *lexer, unsigned depth) {
+  if (depth > 64) return false;
+  if (lexer->lookahead == '{' || lexer->lookahead == '[') {
+    bool object = lexer->lookahead == '{';
+    int32_t close = object ? '}' : ']';
+    lexer->advance(lexer, false);
+    json_space(lexer);
+    if (take(lexer, close)) return true;
+    do {
+      json_space(lexer);
+      if (object) {
+        if (!json_string(lexer)) return false;
+        json_space(lexer);
+        if (!take(lexer, ':')) return false;
+        json_space(lexer);
+      }
+      if (!json_value(lexer, depth + 1)) return false;
+      json_space(lexer);
+    } while (take(lexer, ','));
+    return take(lexer, close);
+  }
+  switch (lexer->lookahead) {
+    case '"': return json_string(lexer);
+    case 't': return word(lexer, "true");
+    case 'f': return word(lexer, "false");
+    case 'n': return word(lexer, "null");
+    default:
+      take(lexer, '-');
+      if (!take(lexer, '0') && !digits(lexer)) return false;
+      if (take(lexer, '.') && !digits(lexer)) return false;
+      if (!take(lexer, 'e') && !take(lexer, 'E')) return true;
+      if (!take(lexer, '-')) take(lexer, '+');
+      return digits(lexer);
+  }
+}
+
 bool tree_sitter_panda_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid) {
   Layout *layout = payload;
@@ -91,7 +181,7 @@ bool tree_sitter_panda_external_scanner_scan(void *payload, TSLexer *lexer,
 
   int32_t ch = lexer->lookahead;
   if (!lexer->eof(lexer) && ch != ' ' && ch != '\n' && ch != '\r' &&
-      ch != '#' && ch != '(' && ch != ')' && ch != '[' && ch != ']')
+      ch != '#' && ch != '(' && ch != ')' && ch != '[' && ch != ']' && ch != 'j')
     return false;
   bool line_start = lexer->get_column(lexer) == 0;
   bool can_indent = line_start && valid[INDENT] && !layout->nesting;
@@ -135,6 +225,18 @@ bool tree_sitter_panda_external_scanner_scan(void *payload, TSLexer *lexer,
     if (layout->depth == MAX_DEPTH) return false;
     layout->columns[layout->depth++] = column;
     lexer->result_symbol = INDENT;
+    return true;
+  }
+
+  // A failed match leaves json.decode(...) and json [pkg.Type](...) to
+  // the regular identifier and generic-call rules.
+  if (valid[JSON_LITERAL] && lexer->lookahead == 'j') {
+    if (!word(lexer, "json")) return false;
+    bool gap = spaces(lexer, 0) > 0;
+    if (lexer->lookahead != '{' && !(gap && lexer->lookahead == '['))
+      return false;
+    if (!json_value(lexer, 0)) return false;
+    lexer->result_symbol = JSON_LITERAL;
     return true;
   }
 
