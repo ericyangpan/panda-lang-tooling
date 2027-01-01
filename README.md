@@ -1,6 +1,15 @@
-# Panda language tooling
+<h1>
+  <a href="https://dotpanda.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/panda-prime/panda/main/docs/brand/panda-dark.svg">
+      <img src="https://raw.githubusercontent.com/panda-prime/panda/main/docs/brand/panda.svg" width="244" alt="Panda">
+    </picture>
+  </a>
+</h1>
 
-Syntax highlighting, parsing and editor support for [Panda](https://dotpanda.dev/). The current grammar targets the development compiler in [language.json](language.json) and the `.panda` file extension. The earlier 0.19.0 compiler uses `.pnd` files. It cannot run the development examples.
+**English** · [简体中文](README.zh-CN.md)
+
+**Panda language tooling** provides syntax highlighting, parsing and editor support for [Panda](https://dotpanda.dev/). The current grammar targets the development compiler in [language.json](language.json) and the `.panda` file extension. The earlier 0.19.0 compiler uses `.pnd` files. It cannot run the development examples.
 
 ## Editor support
 
