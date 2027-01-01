@@ -1,6 +1,9 @@
 // Panda's compiler determines validity and resolves symbols. This syntax tree
 // keeps the boundaries of declarations, suites and expressions during edits.
-const list = (rule) => seq(rule, repeat(seq(',', rule)))
+// Only a comma or a boolean operator can continue a line outside delimiters.
+const continuation = /\r?\n/
+const list = (rule) => seq(rule, repeat(seq(',', optional(continuation), rule)))
+const enclosed = (rule) => seq(rule, repeat(seq(',', rule)), optional(','))
 const suite = ($, ...rules) => seq($._newline, $._indent, ...rules, $._dedent)
 const infix = [
   [1, 'or'],
@@ -20,6 +23,10 @@ module.exports = grammar({
     $._dedent,
     $._blank_line,
     $._comment_line,
+    '(',
+    ')',
+    '[',
+    ']',
     $._error_sentinel,
   ],
   extras: ($) => [/ +/, $.comment, $._blank_line],
@@ -45,7 +52,13 @@ module.exports = grammar({
     string: ($) =>
       seq(
         '"',
-        repeat(choice(token.immediate(prec(1, /[^"\\\x00-\x1f]+/)), $.escape_sequence)),
+        repeat(
+          choice(
+            token.immediate(prec(1, /[^"\\\x00-\x1f]+/)),
+            $.escape_sequence,
+            token.immediate(/" *\\ *\r?\n *"/),
+          ),
+        ),
         token.immediate('"'),
       ),
     escape_sequence: (_) => token.immediate(/\\["\\ntr0]/),
@@ -115,11 +128,11 @@ module.exports = grammar({
       ),
     variant_declaration: ($) =>
       seq(field('name', $.identifier), optional($.parameters), $._newline),
-    type_parameters: ($) => seq('[', list($.type_parameter), ']'),
+    type_parameters: ($) => seq('[', enclosed($.type_parameter), ']'),
     type_parameter: ($) => seq(field('name', $.identifier), optional(seq(':', $.type_reference))),
     type_reference: ($) => seq($.type_path, optional($.type_arguments)),
     type_path: ($) => prec.right(seq($.identifier, repeat(seq('.', $.identifier)))),
-    type_arguments: ($) => seq('[', list(choice($.type_reference, $.error_union, $.interval)), ']'),
+    type_arguments: ($) => seq('[', enclosed(choice($.type_reference, $.error_union, $.interval)), ']'),
     error_union: ($) => seq($.type_reference, repeat1(seq('|', $.type_reference))),
     interval: ($) => seq($._endpoint, '..=', $._endpoint),
     _endpoint: ($) => choice(seq(optional('-'), $.number), $.type_path),
@@ -182,7 +195,7 @@ module.exports = grammar({
         $.parameters,
         optional(seq('->', field('result', $.type_reference))),
       ),
-    parameters: ($) => seq('(', optional(list($.parameter)), ')'),
+    parameters: ($) => seq('(', optional(enclosed($.parameter)), ')'),
     parameter: ($) =>
       seq(
         optional(choice('mut', 'take')),
@@ -238,14 +251,14 @@ module.exports = grammar({
       seq(
         choice('_', $.module_path),
         optional($.type_arguments),
-        optional(seq('(', list($.pattern_field), ')')),
+        optional(seq('(', enclosed($.pattern_field), ')')),
       ),
     pattern_field: ($) => seq(optional(seq(field('label', $.identifier), ':')), $.pattern),
     closure: ($) =>
       seq(
         'fn',
         '(',
-        optional(list($.closure_parameter)),
+        optional(enclosed($.closure_parameter)),
         ')',
         choice(seq('=>', $._expression_line), $.block),
       ),
@@ -276,7 +289,7 @@ module.exports = grammar({
         $.cast_expression,
         $.pipeline_expression,
       ),
-    array: ($) => seq('[', optional(list($._expression)), ']'),
+    array: ($) => seq('[', optional(enclosed($._expression)), ']'),
     unit: (_) => seq('(', ')'),
     receiver: (_) => '@',
     receiver_member: ($) => seq('@', field('member', $.identifier)),
@@ -293,7 +306,7 @@ module.exports = grammar({
           $.arguments,
         ),
       ),
-    arguments: ($) => seq('(', optional(list($.argument)), ')'),
+    arguments: ($) => seq('(', optional(enclosed($.argument)), ')'),
     argument: ($) =>
       seq(
         optional(seq(field('label', $.identifier), ':')),
@@ -308,7 +321,12 @@ module.exports = grammar({
         ...infix.map(([rank, op]) =>
           prec.left(
             rank,
-            seq(field('left', $._expression), field('operator', op), field('right', $._expression)),
+            seq(
+              field('left', $._expression),
+              field('operator', op),
+              ...(op === 'and' || op === 'or' ? [optional(continuation)] : []),
+              field('right', $._expression),
+            ),
           ),
         ),
       ),

@@ -1,0 +1,130 @@
+======================
+Wrapped parameters, arguments, arrays and contracts
+======================
+
+fn sample(
+  _ rows: Array[Int,],
+)
+  fails Bounds,
+    Overflow
+
+  let values = [
+    # the first number
+    rows.get(
+      0,
+    ).value_or(9),
+    3,
+  ]
+  values.length()
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier))
+          (type_arguments
+            (type_reference
+              (type_path
+                (identifier)))))))
+    (function_body
+      (contract
+        (type_reference
+          (type_path
+            (identifier)))
+        (type_reference
+          (type_path
+            (identifier))))
+      (binding
+        (identifier)
+        (array
+          (comment)
+          (call_expression
+            (member_expression
+              (call_expression
+                (member_expression
+                  (identifier)
+                  (identifier))
+                (arguments
+                  (argument
+                    (number))))
+              (identifier))
+            (arguments
+              (argument
+                (number))))
+          (number)))
+      (call_expression
+        (member_expression
+          (identifier)
+          (identifier))
+        (arguments)))))
+
+======================
+Logical conditions and explicit string continuations preserve suites
+======================
+
+fn label()
+  if true and  # keep going
+    false or
+    (1 +
+      2 == 3)
+    "left " \
+      "middle " \
+      "right"
+  else
+    "empty"
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (if_expression
+        (binary_expression
+          (binary_expression
+            (boolean)
+            (comment)
+            (boolean))
+          (group
+            (binary_expression
+              (binary_expression
+                (number)
+                (number))
+              (number))))
+        (block
+          (string))
+        (block
+          (string))))))
+
+======================
+An arithmetic operator alone does not continue an ungrouped expression
+:error
+======================
+
+fn broken()
+  let n = 1 +
+    2
+
+---
+
+(source_file)
+
+======================
+A string continuation needs a quoted segment
+:error
+======================
+
+fn broken()
+  let value = "text" \
+    x
+
+---
+
+(source_file)
