@@ -3,7 +3,7 @@ Wrapped parameters, arguments, arrays and contracts
 ======================
 
 fn sample(
-  _ rows: Array[Int,],
+  rows: Array[Int,],
 )
   fails Bounds,
     Overflow
@@ -124,6 +124,39 @@ A string continuation needs a quoted segment
 fn broken()
   let value = "text" \
     x
+
+---
+
+(source_file)
+
+======================
+A separator needs a following parameter
+:error
+======================
+
+fn broken(x: Int, *,) => ()
+
+---
+
+(source_file)
+
+======================
+A parameter list has only one separator
+:error
+======================
+
+fn broken(*, x: Int, *, y: Int) => ()
+
+---
+
+(source_file)
+
+======================
+An underscore cannot hide a parameter name
+:error
+======================
+
+fn broken(_ x: Int) => ()
 
 ---
 

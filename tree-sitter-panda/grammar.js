@@ -4,6 +4,18 @@
 const continuation = /\r?\n/
 const list = (rule) => seq(rule, repeat(seq(',', optional(continuation), rule)))
 const enclosed = (rule) => seq(rule, repeat(seq(',', rule)), optional(','))
+// A parameter group has at most one separator and a nonempty suffix.
+// Access, type and compile-time default checks belong to the compiler.
+const parameters = (rule) =>
+  choice(
+    seq(field('separator', '*'), ',', enclosed(rule)),
+    seq(
+      rule,
+      repeat(seq(',', rule)),
+      optional(seq(',', field('separator', '*'), ',', rule, repeat(seq(',', rule)))),
+      optional(','),
+    ),
+  )
 const suite = ($, ...rules) => seq($._newline, $._indent, ...rules, $._dedent)
 const infix = [
   [1, 'or'],
@@ -47,7 +59,7 @@ module.exports = grammar({
       ),
 
     // Names preserve the predicate and mutation suffixes used in calls.
-    identifier: (_) => /[_\p{XID_Start}]\p{XID_Continue}*[?!]?/u,
+    identifier: (_) => /(?:\p{XID_Start}|_\p{XID_Continue})\p{XID_Continue}*[?!]?/u,
     comment: ($) => choice($._comment_line, token(seq('#', /[^\r\n]*/))),
     number: (_) => /[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?d?/,
     string: ($) =>
@@ -196,14 +208,15 @@ module.exports = grammar({
         $.parameters,
         optional(seq('->', field('result', $.type_reference))),
       ),
-    parameters: ($) => seq('(', optional(enclosed($.parameter)), ')'),
+    parameters: ($) => seq('(', optional(parameters($.parameter)), ')'),
     parameter: ($) =>
       seq(
         optional(choice('mut', 'take')),
-        optional(field('label', choice('_', $.identifier))),
+        optional(field('label', $.identifier)),
         field('name', $.identifier),
         ':',
         $.type_reference,
+        optional(seq('=', field('default', $._expression))),
       ),
     function_body: ($) => suite($, repeat($.contract), repeat1($._statement)),
     contract: ($) => seq(choice('fails', 'uses', 'forbids'), list($.type_reference), $._newline),
@@ -259,16 +272,17 @@ module.exports = grammar({
       seq(
         'fn',
         '(',
-        optional(enclosed($.closure_parameter)),
+        optional(parameters($.closure_parameter)),
         ')',
         choice(seq('=>', $._expression_line), $.block),
       ),
     closure_parameter: ($) =>
       seq(
         optional(choice('mut', 'take')),
-        optional(field('label', choice('_', $.identifier))),
+        optional(field('label', $.identifier)),
         field('name', $.identifier),
         optional(seq(':', $.type_reference)),
+        optional(seq('=', field('default', $._expression))),
       ),
 
     _expression: ($) =>

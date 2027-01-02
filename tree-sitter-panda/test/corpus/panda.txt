@@ -180,7 +180,7 @@ extend Memory as Source
 Alternatives and nested match arms
 ======================
 
-fn value(_ numbers: Array[Int]) -> Int
+fn value(numbers: Array[Int]) -> Int
   match numbers.first()
     Some(n) ->
       if n > 2
@@ -241,7 +241,7 @@ fn value(_ numbers: Array[Int]) -> Int
 Nested suites and unindented comments
 ======================
 
-fn sum(_ items: Array[Int]) -> Int
+fn sum(items: Array[Int]) -> Int
   fails Overflow
 
   mut n = 0
@@ -375,7 +375,7 @@ use math
   square
   cube
 
-fn read[T: Source](_ source: T) -> Result[String, T.Error | InputError]
+fn read[T: Source](source: T) -> Result[String, T.Error | InputError]
   do source.read()
 
 ---
@@ -480,3 +480,76 @@ type Task
       (type_reference
         (type_path
           (identifier))))))
+
+==================
+Required labels and constant defaults
+==================
+
+fn connect(
+  host: String,
+  *,
+  port: Int = 443,
+  timeout: Int = 2 * 15,
+  secure: Bool = true,
+) => ()
+
+fn main()
+  let convert = fn(named, *, to scale = 2) => named * scale
+  connect("example", timeout: 60)
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier))))
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier)))
+        (number))
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier)))
+        (binary_expression
+          (number)
+          (number)))
+      (parameter
+        (identifier)
+        (type_reference
+          (type_path
+            (identifier)))
+        (boolean)))
+    (unit))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (function_body
+      (binding
+        (identifier)
+        (closure
+          (closure_parameter
+            (identifier))
+          (closure_parameter
+            (identifier)
+            (identifier)
+            (number))
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (call_expression
+        (identifier)
+        (arguments
+          (argument
+            (string))
+          (argument
+            (identifier)
+            (number)))))))
