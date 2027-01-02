@@ -1,5 +1,5 @@
 <h1>
-  <a href="https://dotpanda.dev/zh/">
+  <a href="https://dotpanda.dev/zh-Hans/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/panda-prime/panda/main/docs/brand/panda-dark.svg">
       <img src="https://raw.githubusercontent.com/panda-prime/panda/main/docs/brand/panda.svg" width="244" alt="Panda">
@@ -9,7 +9,7 @@
 
 [English](README.md) · **简体中文**
 
-**Panda 开发工具**为 [Panda](https://dotpanda.dev/zh/) 提供语法高亮、语法解析和编辑器支持。当前语法适用于 [language.json](language.json) 中指定的开发版编译器，源文件扩展名为 `.panda`。早期的 0.19.0 编译器使用 `.pnd` 文件，无法运行当前开发版示例。
+**Panda 开发工具**为 [Panda](https://dotpanda.dev/zh-Hans/) 提供语法高亮、语法解析和编辑器支持。当前语法适用于 [language.json](language.json) 中指定的开发版编译器，源文件扩展名为 `.panda`。早期的 0.19.0 编译器使用 `.pnd` 文件，无法运行当前开发版示例。
 
 ## 编辑器支持
 
