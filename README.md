@@ -7,7 +7,7 @@
   </a>
 </h1>
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-Hans.md)
 
 **Panda language tooling** provides syntax highlighting, parsing and editor support for [Panda](https://dotpanda.dev/). The current grammar targets the development compiler in [language.json](language.json) and the `.panda` file extension. The earlier 0.19.0 compiler uses `.pnd` files. It cannot run the development examples.
 
