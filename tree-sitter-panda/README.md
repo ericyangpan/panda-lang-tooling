@@ -16,7 +16,7 @@ The pinned `tree-sitter-cli` npm package downloads the platform executable at in
 `npm test` regenerates the ABI 14 parser in a temporary directory, compares the checked-in generated files, checks the compiler inventory in `../language.json`, and runs corpus and highlight assertions. The test accepts extra files or directories containing valid Panda programs. Every supplied root must include at least one `.panda` file.
 
 ```sh
-npm test -- ../../panda-lang/examples ../../panda-lang/sdk
+npm test -- ../../panda/examples ../../panda/sdk
 ```
 
 ## Language updates

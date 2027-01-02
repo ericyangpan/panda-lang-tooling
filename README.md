@@ -31,7 +31,7 @@ npm run verify
 For Neovim, load the generated plugin before opening Panda files. The last line is optional and starts the server for Panda buffers.
 
 ```lua
-vim.opt.runtimepath:prepend('/absolute/path/to/panda-lang-tooling/dist/neovim')
+vim.opt.runtimepath:prepend('/absolute/path/to/tooling/dist/neovim')
 vim.lsp.enable('panda')
 ```
 
@@ -49,8 +49,8 @@ The Zed development manifest points to the local Git revision through a file URL
 ## Compiler integration
 
 ```sh
-export PANDA="$(cd ../panda-lang && pwd)/target/release/panda"
-npm run verify -- ../panda-lang/examples ../panda-lang/sdk ../panda-lang-website/examples
+export PANDA="$(cd ../panda && pwd)/target/release/panda"
+npm run verify -- ../panda/examples ../panda/sdk ../website/examples
 npm run test:neovim
 ```
 

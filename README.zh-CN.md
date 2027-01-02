@@ -31,7 +31,7 @@ npm run verify
 使用 Neovim 时，在打开 Panda 文件之前加载生成的插件。最后一行可选，用于给 Panda 缓冲区启用语言服务器。
 
 ```lua
-vim.opt.runtimepath:prepend('/absolute/path/to/panda-lang-tooling/dist/neovim')
+vim.opt.runtimepath:prepend('/absolute/path/to/tooling/dist/neovim')
 vim.lsp.enable('panda')
 ```
 
@@ -51,8 +51,8 @@ Zed 的开发版清单通过文件 URL 指向本地 Git 仓库中的特定提交
 ## 与编译器集成
 
 ```sh
-export PANDA="$(cd ../panda-lang && pwd)/target/release/panda"
-npm run verify -- ../panda-lang/examples ../panda-lang/sdk ../panda-lang-website/examples
+export PANDA="$(cd ../panda && pwd)/target/release/panda"
+npm run verify -- ../panda/examples ../panda/sdk ../website/examples
 npm run test:neovim
 ```
 
